@@ -42,14 +42,14 @@ const ORBPath ORBPathNull = {
 void ORBPathRetain(ORBPath path) {
     auto retain = path.callbacks->retain;
     if (retain != nullptr) {
-        retain(&path);
+        retain(path.storage);
     }
 }
 
 void ORBPathRelease(ORBPath path) {
     auto release = path.callbacks->release;
     if (release != nullptr) {
-        release(&path);
+        release(path.storage);
     }
 }
 
@@ -250,8 +250,15 @@ bool ORBPathEqualToPath(ORBPath lhs, ORBPath rhs) {
 
 #if ORB_TARGET_OS_DARWIN
 CGPathRef ORBPathCopyCGPath(ORBPath path) {
-    // TODO: Return a retained copy of the CGPath
-    return nullptr;
+    auto cgPath = path.callbacks->cgPath;
+    if (cgPath == nullptr || path.storage == nullptr || path.callbacks->flags.isExtended) {
+        return nullptr;
+    }
+    CGPathRef result = cgPath(path.storage);
+    if (result != nullptr) {
+        CFRetain(result);
+    }
+    return result;
 }
 
 bool ORBPathContainsPoint(ORBPath path, CGPoint point, bool eoFill) {
