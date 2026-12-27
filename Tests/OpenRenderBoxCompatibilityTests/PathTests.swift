@@ -60,6 +60,22 @@ struct PathTests {
         path.release()
     }
 
+    @Test(arguments: [
+        // Inside both squares, inside the outer one only, outside of both.
+        (CGPoint(x: 50, y: 50), true, false),
+        (CGPoint(x: 10, y: 10), true, true),
+        (CGPoint(x: 150, y: 50), false, false),
+    ])
+    func pathContainsPointWithFillRule(point: CGPoint, nonZero: Bool, evenOdd: Bool) {
+        let squares = CGMutablePath()
+        squares.addRect(CGRect(x: 0, y: 0, width: 100, height: 100))
+        squares.addRect(CGRect(x: 25, y: 25, width: 50, height: 50))
+        let path = ORBPath(cgPath: squares)
+        #expect(path.contains(point: point, eoFill: false) == nonZero)
+        #expect(path.contains(point: point, eoFill: true) == evenOdd)
+        path.release()
+    }
+
     @Test
     func pathIsEmpty() {
         let emptyPath = ORBPath.null

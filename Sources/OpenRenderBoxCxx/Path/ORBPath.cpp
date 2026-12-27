@@ -262,7 +262,13 @@ CGPathRef ORBPathCopyCGPath(ORBPath path) {
 }
 
 bool ORBPathContainsPoint(ORBPath path, CGPoint point, bool eoFill) {
-    return ORBPathContainsPoints(path, 1, &point, eoFill, nullptr);
+    CGPathRef cgPath = ORBPathCopyCGPath(path);
+    if (cgPath == nullptr) {
+        return false;
+    }
+    bool contains = CGPathContainsPoint(cgPath, nullptr, point, eoFill);
+    CFRelease(cgPath);
+    return contains;
 }
 
 bool ORBPathContainsPoints(ORBPath path, uint64_t count, const CGPoint *points, bool eoFill, const CGAffineTransform *transform) {
